@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能待办事项管理</title>
+    <!-- 引入外部样式表 -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 背景装饰元素 -->
+    <div class="background-decoration">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 应用标题区域 -->
+        <header class="app-header">
+            <h1 class="app-title">📝 我的待办事项</h1>
+            <p class="app-subtitle">高效管理你的每一天</p>
+        </header>
+
+        <!-- 主要内容卡片 -->
+        <div class="main-card">
+            <!-- 添加任务区域 -->
+            <div class="add-task-section">
+                <form id="taskForm" class="task-form">
+                    <!-- 任务输入框 -->
+                    <input 
+                        type="text" 
+                        id="taskInput" 
+                        class="task-input" 
+                        placeholder="添加新的任务..."
+                        autocomplete="off"
+                        required
+                    >
+                    
+                    <!-- 任务详情输入 -->
+                    <div class="task-details">
+                        <!-- 优先级选择 -->
+                        <select id="prioritySelect" class="priority-select">
+                            <option value="low">低优先级</option>
+                            <option value="medium" selected>中优先级</option>
+                            <option value="high">高优先级</option>
+                        </select>
+
+                        <!-- 截止日期选择 -->
+                        <input 
+                            type="date" 
+                            id="dueDateInput" 
+                            class="date-input"
+                        >
+
+                        <!-- 分类选择 -->
+                        <select id="categorySelect" class="category-select">
+                            <option value="work">工作</option>
+                            <option value="personal">个人</option>
+                            <option value="shopping">购物</option>
+                            <option value="health">健康</option>
+                            <option value="study">学习</option>
+                        </select>
+                    </div>
+
+                    <!-- 添加按钮 -->
+                    <button type="submit" class="add-btn">
+                        <span class="btn-icon">+</span>
+                        <span class="btn-text">添加任务</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="totalTasks">0</div>
+                        <div class="stat-label">总任务</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="activeTasks">0</div>
+                        <div class="stat-label">进行中</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="completedTasks">0</div>
+                        <div class="stat-label">已完成</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 过滤和排序选项 -->
+            <div class="filter-section">
+                <!-- 过滤按钮 -->
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">全部</button>
+                    <button class="filter-btn" data-filter="active">进行中</button>
+                    <button class="filter-btn" data-filter="completed">已完成</button>
+                </div>
+
+                <!-- 排序选择 -->
+                <div class="sort-controls">
+                    <label for="sortSelect">排序：</label>
+                    <select id="sortSelect" class="sort-select">
+                        <option value="created">创建时间</option>
+                        <option value="priority">优先级</option>
+                        <option value="dueDate">截止日期</option>
+                        <option value="category">分类</option>
+                    </select>
+                </div>
+
+                <!-- 清除已完成按钮 -->
+                <button class="clear-completed-btn" id="clearCompletedBtn">
+                    清除已完成
+                </button>
+            </div>
+
+            <!-- 任务列表容器 -->
+            <div class="tasks-container">
+                <ul class="task-list" id="taskList">
+                    <!-- 任务项将通过JavaScript动态添加 -->
+                </ul>
+
+                <!-- 空状态提示 -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">📭</div>
+                    <h3>暂无任务</h3>
+                    <p>添加你的第一个任务开始高效工作吧！</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快捷提示 -->
+        <div class="tips-section">
+            <h3>💡 使用提示</h3>
+            <ul class="tips-list">
+                <li>点击任务可以标记为完成/未完成</li>
+                <li>双击任务可以编辑内容</li>
+                <li>拖动任务可以调整顺序（待实现）</li>
+                <li>设置截止日期可以更好地管理时间</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 编辑任务模态框 -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>编辑任务</h2>
+                <button class="close-modal" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input 
+                    type="text" 
+                    id="editTaskInput" 
+                    class="task-input"
+                    placeholder="任务内容"
+                >
+                <div class="task-details">
+                    <select id="editPrioritySelect" class="priority-select">
+                        <option value="low">低优先级</option>
+                        <option value="medium">中优先级</option>
+                        <option value="high">高优先级</option>
+                    </select>
+                    <input type="date" id="editDueDateInput" class="date-input">
+                    <select id="editCategorySelect" class="category-select">
+                        <option value="work">工作</option>
+                        <option value="personal">个人</option>
+                        <option value="shopping">购物</option>
+                        <option value="health">健康</option>
+                        <option value="study">学习</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn" id="cancelEditBtn">取消</button>
+                <button class="save-btn" id="saveEditBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="script.js"></script>
+</body>
+</html>
